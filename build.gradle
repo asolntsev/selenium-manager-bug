@@ -1,0 +1,55 @@
+plugins {
+  id 'java-library'
+}
+
+defaultTasks 'clean', 'check'
+
+java {
+  sourceCompatibility = 17
+  targetCompatibility = 17
+}
+
+ext {
+  junitVersion = '5.13.4'
+  junitPlatformVersion = '1.13.4'
+  seleniumVersion = '4.35.0'
+  //seleniumVersion = '4.36.0-SNAPSHOT'
+}
+
+dependencies {
+  testImplementation "org.seleniumhq.selenium:selenium-java:$seleniumVersion"
+  testImplementation "org.junit.jupiter:junit-jupiter-api:$junitVersion"
+  testImplementation "org.junit.jupiter:junit-jupiter-engine:$junitVersion"
+  testImplementation "org.junit.platform:junit-platform-engine:$junitPlatformVersion"
+  testImplementation "org.junit.platform:junit-platform-launcher:$junitPlatformVersion"
+}
+
+repositories {
+  mavenLocal()
+  mavenCentral()
+}
+
+test {
+  useJUnitPlatform()
+  include 'io/github/asolntsev/**/*'
+  systemProperties['file.encoding'] = 'UTF-8'
+  testLogging.showStandardStreams = true
+  maxParallelForks = 5
+  forkEvery = 1
+}
+
+tasks.register('eraseSeleniumManager') {
+    def cache = new File(System.getProperty("user.home") + "/.cache/selenium/manager")
+    doFirst {
+        println("BEFORE: " + cache.getAbsolutePath());
+        println("BEFORE: " + cache.exists());
+    }
+    doFirst {
+        cache.deleteDir()
+    }
+    doLast {
+        println("AFTER: " + cache.exists());
+    }
+}
+
+test.dependsOn('eraseSeleniumManager')
